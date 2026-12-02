@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findora | Report Lost Item</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8ff;
+            color: #172b4d;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #174ea6;
+        }
+
+        .logo span {
+            color: #f5b800;
+        }
+
+        header a {
+            color: #174ea6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: #174ea6;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #68778e;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 18px 0 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3ef;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #174ea6;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #ffca28;
+            color: #172b4d;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 7px;
+            display: none;
+        }
+
+        .success {
+            display: block !important;
+            background: #e7f8ed;
+            color: #18743b;
+        }
+
+        .error {
+            display: block !important;
+            background: #ffe9e9;
+            color: #b42318;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 20px;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Find<span>ora</span></div>
+    <a href="dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+    <h1>Report a Lost Item</h1>
+    <p class="subtitle">
+        Tell us about the item you lost. Your report will help other students
+        identify and return your belongings.
+    </p>
+
+    <form id="lostForm">
+
+        <label for="itemName">Item Name</label>
+        <input type="text" id="itemName" placeholder="Example: Blue Water Bottle" required>
+
+        <label for="category">Category</label>
+        <select id="category" required>
+            <option value="">Select a category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Books">Books</option>
+            <option value="Clothing">Clothing</option>
+            <option value="ID Cards">ID Cards</option>
+            <option value="Others">Others</option>
+        </select>
+
+        <label for="description">Description</label>
+        <textarea id="description" placeholder="Describe the item..." required></textarea>
+
+        <label for="location">Last Seen Location</label>
+        <input type="text" id="location" placeholder="Example: College Library" required>
+
+        <label for="eventDate">Date Lost</label>
+        <input type="date" id="eventDate" required>
+
+        <button type="submit" id="submitButton">Submit Lost Report</button>
+
+        <div id="message"></div>
+
+    </form>
+
+</main>
+
+<script>
+    const API_URL = "http://127.0.0.1:8002";
+
+    const token = localStorage.getItem("findora_token");
+
+    if (!token) {
+        window.location.href = "index.html";
+    }
+
+    const form = document.getElementById("lostForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("submitButton");
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = type;
+    }
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        button.disabled = true;
+        button.textContent = "Submitting...";
+
+        message.className = "";
+        message.style.display = "none";
+
+        const data = {
+            item_name: document.getElementById("itemName").value.trim(),
+            category: document.getElementById("category").value,
+            description: document.getElementById("description").value.trim(),
+            location: document.getElementById("location").value.trim(),
+            event_date: document.getElementById("eventDate").value
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/items/lost`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.detail || "Unable to submit report.");
+            }
+
+            showMessage("Lost item report submitted successfully!", "success");
+            form.reset();
+
+        } catch (error) {
+            showMessage(error.message, "error");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Submit Lost Report";
+        }
+    });
+</script>
+
+</body>
+</html>

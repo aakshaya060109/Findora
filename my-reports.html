@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findora | My Reports</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8ff;
+            color: #172b4d;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #174ea6;
+        }
+
+        .logo span {
+            color: #f5b800;
+        }
+
+        header a {
+            color: #174ea6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #174ea6;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #68778e;
+            margin-bottom: 28px;
+        }
+
+        .reports {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .report-card {
+            background: white;
+            border: 1px solid #e4eaf5;
+            border-radius: 13px;
+            padding: 24px;
+        }
+
+        .report-card h3 {
+            color: #174ea6;
+            margin-bottom: 13px;
+        }
+
+        .report-card p {
+            color: #68778e;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 5px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 13px;
+        }
+
+        .lost {
+            background: #fff0d9;
+            color: #a45a00;
+        }
+
+        .found {
+            background: #e2f7e9;
+            color: #18743b;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 6px 12px;
+            background: #eaf0ff;
+            color: #174ea6;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 13px;
+            text-align: center;
+            color: #68778e;
+        }
+
+        #message {
+            color: #b42318;
+            margin-bottom: 20px;
+        }
+
+        .refresh {
+            background: #ffca28;
+            color: #172b4d;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Find<span>ora</span></div>
+    <a href="dashboard.html">← Dashboard</a>
+</header>
+
+<main>
+
+    <h1>My Reports</h1>
+    <p class="subtitle">View all the lost and found items you have reported.</p>
+
+    <button class="refresh" onclick="loadReports()">↻ Refresh Reports</button>
+
+    <div id="message"></div>
+
+    <section class="reports" id="reportsContainer">
+        <div class="empty">Loading your reports...</div>
+    </section>
+
+</main>
+
+<script>
+    const API_URL = "http://127.0.0.1:8002";
+    const token = localStorage.getItem("findora_token");
+
+    const reportsContainer = document.getElementById("reportsContainer");
+    const message = document.getElementById("message");
+
+    if (!token) {
+        window.location.href = "index.html";
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    async function loadReports() {
+        reportsContainer.innerHTML =
+            '<div class="empty">Loading your reports...</div>';
+
+        message.textContent = "";
+
+        try {
+            const response = await fetch(`${API_URL}/my-reports`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to load reports.");
+            }
+
+            if (!Array.isArray(data) || data.length === 0) {
+                reportsContainer.innerHTML =
+                    '<div class="empty">You have not submitted any reports yet.</div>';
+                return;
+            }
+
+            reportsContainer.innerHTML = data.map(report => `
+                <article class="report-card">
+
+                    <span class="tag ${report.report_type === "lost" ? "lost" : "found"}">
+                        ${escapeHTML(report.report_type).toUpperCase()}
+                    </span>
+
+                    <h3>${escapeHTML(report.item_name)}</h3>
+
+                    <p><strong>Report ID:</strong> ${escapeHTML(report.id)}</p>
+                    <p><strong>Category:</strong> ${escapeHTML(report.category)}</p>
+                    <p><strong>Description:</strong> ${escapeHTML(report.description)}</p>
+                    <p><strong>Location:</strong> ${escapeHTML(report.location)}</p>
+                    <p><strong>Date:</strong> ${escapeHTML(report.event_date)}</p>
+
+                    <span class="status">
+                        Status: ${escapeHTML(report.status).toUpperCase()}
+                    </span>
+
+                </article>
+            `).join("");
+
+        } catch (error) {
+            reportsContainer.innerHTML = "";
+            message.textContent = error.message;
+        }
+    }
+
+    loadReports();
+</script>
+
+</body>
+</html>

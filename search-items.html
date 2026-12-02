@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findora | Search Items</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8ff;
+            color: #172b4d;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #174ea6;
+        }
+
+        .logo span {
+            color: #f5b800;
+        }
+
+        header a {
+            color: #174ea6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #174ea6;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #68778e;
+            margin-bottom: 25px;
+        }
+
+        .filters {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #dce3ef;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #ffca28;
+            color: #172b4d;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .item-card {
+            background: white;
+            border: 1px solid #e4eaf5;
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .item-card h3 {
+            color: #174ea6;
+            margin-bottom: 12px;
+        }
+
+        .item-card p {
+            color: #68778e;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 7px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .lost {
+            background: #fff0d9;
+            color: #a45a00;
+        }
+
+        .found {
+            background: #e2f7e9;
+            color: #18743b;
+        }
+
+        .claim-button {
+            margin-top: 15px;
+            width: 100%;
+            background: #174ea6;
+            color: white;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 13px;
+            color: #68778e;
+        }
+
+        #message {
+            margin-bottom: 18px;
+            color: #b42318;
+        }
+
+        @media (max-width: 750px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Find<span>ora</span></div>
+    <a href="dashboard.html">← Dashboard</a>
+</header>
+
+<main>
+
+    <h1>Search Campus Items</h1>
+    <p class="subtitle">Find belongings reported lost or found around your campus.</p>
+
+    <section class="filters">
+
+        <input type="text" id="searchInput" placeholder="Search item name...">
+
+        <select id="typeFilter">
+            <option value="">All Reports</option>
+            <option value="lost">Lost Items</option>
+            <option value="found">Found Items</option>
+        </select>
+
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Books">Books</option>
+            <option value="Clothing">Clothing</option>
+            <option value="ID Cards">ID Cards</option>
+            <option value="Others">Others</option>
+        </select>
+
+        <button onclick="loadItems()">Search</button>
+
+    </section>
+
+    <div id="message"></div>
+    <section class="items" id="itemsContainer">
+        <div class="empty">Loading items...</div>
+    </section>
+
+</main>
+
+<script>
+    const API_URL = "http://127.0.0.1:8002";
+    const token = localStorage.getItem("findora_token");
+
+    const itemsContainer = document.getElementById("itemsContainer");
+    const message = document.getElementById("message");
+
+    if (!token) {
+        window.location.href = "index.html";
+    }
+
+    async function loadItems() {
+        itemsContainer.innerHTML = '<div class="empty">Loading items...</div>';
+        message.textContent = "";
+
+        const params = new URLSearchParams();
+
+        const type = document.getElementById("typeFilter").value;
+        const category = document.getElementById("categoryFilter").value;
+
+        if (type) params.append("report_type", type);
+        if (category) params.append("category", category);
+
+        try {
+            const response = await fetch(
+                `${API_URL}/items?${params.toString()}`,
+                {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to load items.");
+            }
+
+            const search = document.getElementById("searchInput").value
+                .trim().toLowerCase();
+
+            const filteredItems = data.filter(item =>
+                item.item_name.toLowerCase().includes(search)
+            );
+
+            if (filteredItems.length === 0) {
+                itemsContainer.innerHTML =
+                    '<div class="empty">No matching items found.</div>';
+                return;
+            }
+
+            itemsContainer.innerHTML = filteredItems.map(item => `
+                <article class="item-card">
+                    <span class="tag ${item.report_type === "lost" ? "lost" : "found"}">
+                        ${item.report_type.toUpperCase()}
+                    </span>
+
+                    <h3>${escapeHTML(item.item_name)}</h3>
+
+                    <p><strong>Category:</strong> ${escapeHTML(item.category)}</p>
+                    <p><strong>Description:</strong> ${escapeHTML(item.description)}</p>
+                    <p><strong>Location:</strong> ${escapeHTML(item.location)}</p>
+                    <p><strong>Date:</strong> ${escapeHTML(item.event_date)}</p>
+
+                    ${item.report_type === "found"
+                        ? `<button class="claim-button" onclick="claimItem(${item.id})">Claim This Item</button>`
+                        : ""}
+                </article>
+            `).join("");
+
+        } catch (error) {
+            itemsContainer.innerHTML = "";
+            message.textContent = error.message;
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    async function claimItem(itemId) {
+        if (!confirm("Are you sure you want to submit a claim for this item?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${API_URL}/items/${itemId}/claim`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Unable to submit claim.");
+            }
+
+            alert("Your claim has been submitted successfully!");
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    loadItems();
+</script>
+
+</body>
+</html>

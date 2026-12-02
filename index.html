@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findora | Campus Lost & Found</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="#" class="logo">
+            <span class="logo-icon">F</span>
+            <span>findora<span class="logo-dot">.</span></span>
+        </a>
+
+        <div class="nav-tagline">
+            Your campus. Your community. Found.
+        </div>
+    </header>
+
+    <main class="auth-container">
+
+        <section class="welcome-section">
+            <div class="welcome-badge">
+                <span class="badge-dot"></span>
+                SMART CAMPUS INITIATIVE
+            </div>
+
+            <h1>
+                Lost something?<br>
+                <span>Let's find it.</span>
+            </h1>
+
+            <p class="welcome-description">
+                A smarter way to reconnect students with their
+                lost belongings. Report, search and find items
+                within your campus community.
+            </p>
+
+            <div class="welcome-features">
+
+                <div class="feature">
+                    <div class="feature-icon">⌕</div>
+                    <div>
+                        <h3>Find faster</h3>
+                        <p>Search for items reported on campus.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">↗</div>
+                    <div>
+                        <h3>Report easily</h3>
+                        <p>Report lost and found belongings.</p>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">♡</div>
+                    <div>
+                        <h3>Help each other</h3>
+                        <p>Build a more helpful campus community.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="welcome-footer">
+                MADE FOR STUDENTS, BY STUDENTS
+            </div>
+        </section>
+
+
+        <section class="auth-section">
+
+            <div class="auth-card">
+
+                <div class="auth-heading">
+                    <span class="small-label">WELCOME TO FINDORA</span>
+                    <h2 id="formTitle">Welcome back!</h2>
+                    <p id="formSubtitle">Sign in to continue to your account.</p>
+                </div>
+
+
+                <div class="auth-tabs">
+                    <button class="tab active" id="loginTab" onclick="showLogin()">
+                        Login
+                    </button>
+
+                    <button class="tab" id="registerTab" onclick="showRegister()">
+                        Register
+                    </button>
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form id="loginForm">
+
+                    <div class="form-group">
+                        <label for="loginEmail">College email</label>
+                        <input
+                            type="email"
+                            id="loginEmail"
+                            placeholder="yourname@college.edu"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter your password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Sign in <span>→</span>
+                    </button>
+
+                </form>
+
+
+                <!-- REGISTER FORM -->
+
+                <form id="registerForm" class="hidden">
+
+                    <div class="form-group">
+                        <label for="registerName">Full name</label>
+                        <input
+                            type="text"
+                            id="registerName"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerStudentId">Student ID</label>
+                        <input
+                            type="text"
+                            id="registerStudentId"
+                            placeholder="Enter your student ID"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerEmail">College email</label>
+                        <input
+                            type="email"
+                            id="registerEmail"
+                            placeholder="yourname@college.edu"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input
+                            type="password"
+                            id="registerPassword"
+                            placeholder="Minimum 8 characters"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Create account <span>→</span>
+                    </button>
+
+                </form>
+
+
+                <div id="message" class="message"></div>
+
+                <div class="auth-bottom">
+                    By continuing, you agree to use Findora responsibly
+                    and respect your campus community.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="page-footer">
+        <span>© 2026 Findora</span>
+        <span>Smart Campus Lost & Found Portal</span>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

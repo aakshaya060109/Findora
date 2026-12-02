@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findora | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8ff;
+            color: #172b4d;
+        }
+
+        header {
+            background: #ffffff;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #174ea6;
+        }
+
+        .logo span {
+            color: #f5b800;
+        }
+
+        .logout {
+            background: #174ea6;
+            color: white;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #174ea6, #3678d8);
+            color: white;
+            padding: 40px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #e5edff;
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 23px;
+            margin-bottom: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 15px;
+            border: 1px solid #e4eaf5;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(23,78,166,0.10);
+        }
+
+        .card .emoji {
+            font-size: 35px;
+            margin-bottom: 18px;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: #174ea6;
+        }
+
+        .card p {
+            color: #68778e;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 20px;
+            background: #ffca28;
+            color: #172b4d;
+            text-decoration: none;
+            padding: 10px 17px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .status {
+            margin-top: 25px;
+            color: #68778e;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8491a5;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .welcome {
+                padding: 28px;
+            }
+
+            .welcome h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Find<span>ora</span></div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </header>
+
+    <main>
+
+        <section class="welcome">
+            <h1 id="welcomeMessage">Welcome to Findora!</h1>
+            <p>Your campus lost and found portal. Let's help lost belongings find their way home.</p>
+        </section>
+
+        <h2 class="section-title">What would you like to do?</h2>
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="emoji">🔍</div>
+                <h3>Report Lost Item</h3>
+                <p>Lost something on campus? Submit a report to help others identify it.</p>
+                <a href="report-lost.html">Report Lost</a>
+            </div>
+
+            <div class="card">
+                <div class="emoji">📦</div>
+                <h3>Report Found Item</h3>
+                <p>Found something on campus? Report it so its owner can find it.</p>
+                <a href="report-found.html">Report Found</a>
+            </div>
+
+            <div class="card">
+                <div class="emoji">🔎</div>
+                <h3>Search Items</h3>
+                <p>Browse reported items and look for belongings that may be yours.</p>
+                <a href="search-items.html">Search Items</a>
+            </div>
+
+            <div class="card">
+                <div class="emoji">📋</div>
+                <h3>My Reports</h3>
+                <p>View and keep track of the items you have reported.</p>
+                <a href="my-reports.html">My Reports</a>
+            </div>
+
+        </section>
+
+        <p class="status" id="statusMessage">Loading your account...</p>
+
+    </main>
+
+    <footer>
+        © 2026 Findora | Smart Campus Lost & Found Portal
+    </footer>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8002";
+
+        async function loadUser() {
+            const token = localStorage.getItem("findora_token");
+
+            if (!token) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/me`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Session expired");
+                }
+
+                const user = await response.json();
+
+                document.getElementById("welcomeMessage").textContent =
+                    `Welcome, ${user.full_name}!`;
+
+                localStorage.setItem("findora_user", JSON.stringify(user));
+
+                document.getElementById("statusMessage").textContent =
+                    `Logged in as ${user.email}`;
+
+            } catch (error) {
+                document.getElementById("statusMessage").textContent =
+                    "Unable to load your account. Please log in again.";
+
+                localStorage.removeItem("findora_token");
+                localStorage.removeItem("findora_user");
+
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 1500);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("findora_token");
+            localStorage.removeItem("findora_user");
+            window.location.href = "index.html";
+        }
+
+        loadUser();
+    </script>
+
+</body>
+</html>
